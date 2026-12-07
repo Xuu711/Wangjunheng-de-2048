@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#fff0f5">
+<title>王俊蘅专属2048 · Kawaii Pink</title>
+<style>
+:root{
+  --bg:#FFF0F5; --board:#F8D6E1; --empty:#FCE7ED; --ink:#9B536D;
+  --muted:#C1849A; --pink:#EE7D94; --pink2:#F7AAC3; --white:#FFFCFD;
+  --shadow:0 8px 22px rgba(198,105,139,.12);
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:
+ radial-gradient(circle at 8% 12%,#fff 0 3px,transparent 4px),
+ radial-gradient(circle at 92% 18%,#F7C7D8 0 5px,transparent 6px),
+ radial-gradient(circle at 12% 82%,#F9D5E1 0 7px,transparent 8px),
+ linear-gradient(145deg,#FFF9FB 0%,var(--bg) 48%,#FCE5ED 100%);
+ color:var(--ink);font-family:"Nunito","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+ display:flex;justify-content:center;padding:22px 14px 36px;overflow-x:hidden}
+button{font:inherit}
+.app{width:min(100%,520px);position:relative}
+.decor{position:absolute;pointer-events:none;opacity:.45;font-size:28px;z-index:0}
+.d1{top:38px;left:-9px}.d2{top:128px;right:-8px}.d3{bottom:140px;left:-12px}.d4{bottom:45px;right:-8px}
+header,.stats,.game-wrap,.toolbar,.footer{position:relative;z-index:1}
+header{text-align:center;margin:0 0 18px}
+.kicker{font-size:11px;letter-spacing:3px;color:#C78AA0;font-weight:800}
+h1{margin:3px 0 0;font-size:clamp(38px,10vw,54px);line-height:1.08;letter-spacing:-2px;color:#E77F9D;text-shadow:0 3px 0 #fff,0 7px 16px #efb5c9}
+h1 span{color:#D96E91}
+.subtitle{font-size:13px;color:#B77C91;margin-top:7px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:13px}
+.stat{background:rgba(255,255,255,.78);border:1px solid #F8DCE6;border-radius:17px;padding:10px 14px;text-align:center;box-shadow:var(--shadow)}
+.stat label{display:block;font-size:11px;letter-spacing:1.5px;color:#C1849A;font-weight:900}
+.stat strong{display:block;font-size:25px;line-height:1.2;color:#B95F7F;font-variant-numeric:tabular-nums}
+.game-wrap{background:linear-gradient(145deg,#F6C4D5,#F3B7CD);padding:10px;border-radius:23px;box-shadow:0 13px 28px rgba(198,105,139,.19),inset 0 2px 2px rgba(255,255,255,.65)}
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;touch-action:none}
+.cell{aspect-ratio:1;min-width:0;border-radius:15px;background:rgba(255,245,248,.48);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.tile{width:100%;height:100%;border-radius:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;position:relative;
+ background:var(--tile,#FFE5E9);box-shadow:0 4px 9px rgba(175,91,120,.12),inset 0 1px 0 rgba(255,255,255,.9);
+ animation:appear .16s ease-out; border:1px solid rgba(255,255,255,.55)}
+.tile svg{width:54%;height:54%;max-height:64px;overflow:visible;filter:drop-shadow(0 2px 1px rgba(174,89,119,.10))}
+.tile .num{font-weight:1000;color:var(--num,#A65372);font-size:clamp(15px,4.3vw,23px);line-height:1.05;margin-top:-1px;letter-spacing:-.5px}
+.tile[data-v="2"]{--tile:#FFE5E9;--num:#B96B83}
+.tile[data-v="4"]{--tile:#FFDDE7;--num:#B85D7D}
+.tile[data-v="8"]{--tile:#FFD1DC;--num:#B95779}
+.tile[data-v="16"]{--tile:#FFC0CB;--num:#A94D70}
+.tile[data-v="32"]{--tile:#F7AAC3;--num:#A3486D}
+.tile[data-v="64"]{--tile:#F5A0B9;--num:#A34267}
+.tile[data-v="128"]{--tile:#F19DB8;--num:#963D65}
+.tile[data-v="256"]{--tile:#EFA2B4;--num:#923D60}
+.tile[data-v="512"]{--tile:#EE7D94;--num:#fff}
+.tile[data-v="1024"]{--tile:#E06C86;--num:#fff}
+.tile[data-v="2048"]{--tile:#D94F6D;--num:#fff}
+.tile[data-v="512"] svg,.tile[data-v="1024"] svg,.tile[data-v="2048"] svg{filter:drop-shadow(0 2px 1px rgba(130,45,75,.15))}
+@keyframes appear{from{transform:scale(.82);opacity:.5}to{transform:scale(1);opacity:1}}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0}
+.hint{font-size:12px;color:#B77C91;line-height:1.5}
+.btn{border:0;border-radius:14px;padding:11px 15px;font-weight:900;cursor:pointer;transition:transform .12s,filter .12s;box-shadow:0 5px 12px rgba(198,105,139,.15)}
+.btn:active{transform:translateY(2px) scale(.98)}
+.btn-main{background:linear-gradient(135deg,#EF91AC,#E87596);color:white}
+.btn-soft{background:#fff9fb;color:#B56381;border:1px solid #F4D3DF}
+.mobile-controls{display:grid;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,48px);gap:6px;justify-content:center;margin:8px auto 18px}
+.arrow{border:1px solid #F2C5D5;background:#FFF9FB;color:#C36C89;border-radius:14px;font-size:22px;font-weight:900;box-shadow:0 4px 9px rgba(198,105,139,.10);cursor:pointer}
+.arrow.up{grid-column:2}.arrow.left{grid-column:1;grid-row:2}.arrow.down{grid-column:2;grid-row:2}.arrow.right{grid-column:3;grid-row:2}
+.panel{background:rgba(255,255,255,.7);border:1px solid #F6DCE5;border-radius:18px;padding:14px;margin-top:12px;box-shadow:var(--shadow)}
+.panel h2{font-size:15px;margin:0 0 10px;color:#B85F7F}
+.levels{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.level{border-radius:12px;background:#FFF5F8;padding:8px 3px;text-align:center;border:1px solid #F8DFE8;min-width:0}
+.level b{display:block;color:#B45D7C;font-size:13px}.level span{display:block;font-size:10px;color:#C28A9D;margin-top:3px}
+.level.done{background:#FCE0E9;border-color:#EFA4BA}
+.history{font-size:12px;color:#B77C91;line-height:1.8}
+.history strong{color:#A65372}
+.footer{text-align:center;color:#C38BA0;font-size:11px;margin-top:17px}
+.overlay{position:fixed;inset:0;background:rgba(106,53,75,.28);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+.overlay.show{display:flex}
+.modal{width:min(100%,360px);background:#FFFAFC;border:2px solid #F6D5E0;border-radius:24px;padding:24px;text-align:center;box-shadow:0 18px 50px rgba(119,56,81,.24);animation:pop .22s ease-out}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.modal .big{font-size:54px;line-height:1.2}.modal h2{color:#D96E91;margin:8px 0}.modal p{color:#A96A83;line-height:1.65;margin:8px 0 18px}
+.modal .btn{min-width:120px}
+@media(min-width:560px){body{padding-top:30px}.cell{border-radius:17px}.tile{border-radius:17px}}
+@media(max-width:360px){.board{gap:6px}.game-wrap{padding:7px}.cell,.tile{border-radius:11px}.toolbar .btn{padding:10px}.levels{gap:4px}}
+</style>
+</head>
+<body>
+<main class="app">
+  <div class="decor d1">♡</div><div class="decor d2">✿</div><div class="decor d3">✧</div><div class="decor d4">♡</div>
+  <header>
+    <div class="kicker">A LITTLE GAME FULL OF LOVE</div>
+    <h1>王俊蘅专属<span>2048</span></h1>
+    <div class="subtitle">把小可爱合在一起，收集甜甜的奖励吧 ♡</div>
+  </header>
+
+  <section class="stats">
+    <div class="stat"><label>♡ 当前积分 SCORE</label><strong id="score">0</strong></div>
+    <div class="stat"><label>♡ 历史最高 BEST</label><strong id="best">0</strong></div>
+  </section>
+
+  <section class="game-wrap"><div class="board" id="board" aria-label="2048游戏棋盘"></div></section>
+
+  <div class="toolbar">
+    <div class="hint">方向键 / WASD 移动<br>手机也可以在棋盘上滑动哦</div>
+    <button class="btn btn-main" id="newGame">↻ 重新开始</button>
+  </div>
+
+  <div class="mobile-controls" aria-label="方向控制">
+    <button class="arrow up" data-dir="up" aria-label="向上">↑</button>
+    <button class="arrow left" data-dir="left" aria-label="向左">←</button>
+    <button class="arrow down" data-dir="down" aria-label="向下">↓</button>
+    <button class="arrow right" data-dir="right" aria-label="向右">→</button>
+  </div>
+
+  <section class="panel">
+    <h2>🎀 甜蜜积分奖励</h2>
+    <div class="levels" id="levels"></div>
+  </section>
+
+  <section class="panel">
+    <h2>♡ 游戏记录</h2>
+    <div class="history" id="history">正在读取本地记录…</div>
+  </section>
+  <div class="footer">♡ 你的游戏记录只保存在当前设备和浏览器中 ♡</div>
+</main>
+
+<div class="overlay" id="rewardModal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="big" id="rewardIcon">💗</div>
+    <h2 id="rewardTitle">奖励解锁啦！</h2>
+    <p id="rewardText"></p>
+    <button class="btn btn-main" id="closeReward">收下这份甜蜜 ♡</button>
+  </div>
+</div>
+<div class="overlay" id="endModal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="big">🌷</div><h2>棋盘满啦！</h2>
+    <p>这局已经没有可以移动的方块了。再来一局，继续收集可爱奖励吧！</p>
+    <button class="btn btn-main" id="endNew">再玩一次</button>
+  </div>
+</div>
+
+<!-- Inline vector illustrations: no external images or network required -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+ <symbol id="i-strawberry" viewBox="0 0 100 100"><path d="M50 24C30 10 13 29 20 51c6 20 23 37 30 42 7-5 24-22 30-42C87 29 70 10 50 24Z" fill="#F28CA5" stroke="#C95D7B" stroke-width="3"/><path d="M49 24c-8-15-23-12-26-4 12-3 17 7 19 12m9-8c5-15 20-14 24-6-11-1-17 7-18 13" fill="#9FC69A" stroke="#78A77C" stroke-width="2.5"/><g fill="#FFE9A9"><ellipse cx="35" cy="44" rx="2" ry="3"/><ellipse cx="59" cy="42" rx="2" ry="3"/><ellipse cx="46" cy="58" rx="2" ry="3"/><ellipse cx="66" cy="61" rx="2" ry="3"/><ellipse cx="32" cy="65" rx="2" ry="3"/></g><path d="M37 34q7-8 13-5" fill="none" stroke="#FFC4D1" stroke-width="4" stroke-linecap="round"/></symbol>
+ <symbol id="i-bow" viewBox="0 0 100 100"><path d="M45 46C26 18 8 26 12 47c3 15 19 21 34 9L50 50 45 46Zm10 0c19-28 37-20 33 1-3 15-19 21-34 9L50 50l5-4Z" fill="#F6A8C3" stroke="#C96E91" stroke-width="3"/><rect x="42" y="39" width="16" height="22" rx="7" fill="#E77F9D" stroke="#C96E91" stroke-width="2.5"/><path d="m43 57-10 27 18-12 5 12 5-27" fill="#F4A0B9" stroke="#C96E91" stroke-width="2.5" stroke-linejoin="round"/></symbol>
+ <symbol id="i-cupcake" viewBox="0 0 100 100"><path d="M24 48h52l-7 39H31Z" fill="#F5C1C9" stroke="#C98291" stroke-width="3"/><path d="M21 49c-9-5-4-19 8-18 0-19 22-25 31-10 12-9 28 1 24 15 12 4 8 17-3 17H22Z" fill="#FFF5EA" stroke="#D89AA7" stroke-width="3"/><path d="M31 61h38M34 72h32" stroke="#E9A6B5" stroke-width="3" stroke-linecap="round"/><circle cx="51" cy="16" r="8" fill="#F28CA5" stroke="#C96E91" stroke-width="2"/></symbol>
+ <symbol id="i-cherry" viewBox="0 0 100 100"><path d="M48 48C47 18 31 12 28 9m23 39C56 16 73 13 77 8" fill="none" stroke="#77A77C" stroke-width="4" stroke-linecap="round"/><path d="M29 8c-12-7-20 3-14 12 9 2 15-3 14-12Zm48 0c14-7 21 4 14 13-9 2-15-4-14-13Z" fill="#A9CFA2" stroke="#78A77C" stroke-width="2"/><circle cx="32" cy="64" r="22" fill="#E87991" stroke="#BD5575" stroke-width="3"/><circle cx="72" cy="64" r="22" fill="#F18AA0" stroke="#BD5575" stroke-width="3"/><path d="M20 52q7-8 12-4m28 4q7-8 12-4" fill="none" stroke="#FFC8D2" stroke-width="4" stroke-linecap="round"/></symbol>
+ <symbol id="i-flower" viewBox="0 0 100 100"><g fill="#F6A9C0" stroke="#C96E91" stroke-width="2.5"><ellipse cx="50" cy="23" rx="13" ry="20"/><ellipse cx="75" cy="42" rx="13" ry="20" transform="rotate(55 75 42)"/><ellipse cx="66" cy="73" rx="13" ry="20" transform="rotate(125 66 73)"/><ellipse cx="34" cy="73" rx="13" ry="20" transform="rotate(-125 34 73)"/><ellipse cx="25" cy="42" rx="13" ry="20" transform="rotate(-55 25 42)"/></g><circle cx="50" cy="50" r="13" fill="#FFE5A6" stroke="#D8A56D" stroke-width="2.5"/></symbol>
+ <symbol id="i-bunny" viewBox="0 0 100 100"><ellipse cx="34" cy="25" rx="12" ry="26" fill="#FFF9F5" stroke="#C98C9E" stroke-width="3" transform="rotate(-12 34 25)"/><ellipse cx="66" cy="25" rx="12" ry="26" fill="#FFF9F5" stroke="#C98C9E" stroke-width="3" transform="rotate(12 66 25)"/><ellipse cx="50" cy="61" rx="38" ry="31" fill="#FFFCF8" stroke="#C98C9E" stroke-width="3"/><circle cx="37" cy="58" r="3.5" fill="#8E596C"/><circle cx="63" cy="58" r="3.5" fill="#8E596C"/><ellipse cx="50" cy="66" rx="4" ry="3" fill="#E88BA3"/><path d="M46 72q4 5 8 0" fill="none" stroke="#A86A7E" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="25" cy="69" rx="7" ry="4" fill="#F8C0CD"/><ellipse cx="75" cy="69" rx="7" ry="4" fill="#F8C0CD"/></symbol>
+ <symbol id="i-cake" viewBox="0 0 100 100"><path d="M14 43h72v43H14Z" fill="#FFF0E6" stroke="#C98291" stroke-width="3"/><path d="M14 56q12-8 24 0t24 0 24 0v12H14Z" fill="#F4A8B9"/><path d="M14 43q12-13 24 0t24 0 24 0" fill="none" stroke="#E99BAC" stroke-width="5" stroke-linecap="round"/><path d="M14 77h72" stroke="#D98A9D" stroke-width="3"/><circle cx="52" cy="27" r="11" fill="#F18BA1" stroke="#C96E91" stroke-width="2"/><path d="M52 16q-4-9 3-11" stroke="#80AA7E" stroke-width="3" fill="none"/></symbol>
+ <symbol id="i-butterfly" viewBox="0 0 100 100"><path d="M48 48C18 5 3 26 13 49c7 15 21 17 35 8-20 36-1 40 5 9 8 31 27 27 7-9 14 9 28 7 35-8C105 26 90 5 60 48Z" fill="#F5B5D0" stroke="#C77C9D" stroke-width="3"/><path d="M50 43q-6-14-15-15m15 15q6-14 15-15" fill="none" stroke="#A96A83" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="50" cy="57" rx="5" ry="20" fill="#E78BA8" stroke="#B96888" stroke-width="2"/></symbol>
+ <symbol id="i-heart" viewBox="0 0 100 100"><path d="M50 85 15 51C-2 29 20 8 39 22l11 11 11-11c19-14 41 7 24 29Z" fill="#F28FA9" stroke="#C65F7E" stroke-width="3"/><path d="M24 34q3-10 13-8" fill="none" stroke="#FFD5DE" stroke-width="5" stroke-linecap="round"/></symbol>
+ <symbol id="i-crown" viewBox="0 0 100 100"><path d="m12 32 22 18 16-29 16 29 22-18-8 48H20Z" fill="#F5C4A0" stroke="#C98B77" stroke-width="3" stroke-linejoin="round"/><path d="M20 69h60" stroke="#DDA17E" stroke-width="4"/><circle cx="12" cy="29" r="7" fill="#F2A0B4" stroke="#C96E91" stroke-width="2"/><circle cx="50" cy="18" r="7" fill="#F2A0B4" stroke="#C96E91" stroke-width="2"/><circle cx="88" cy="29" r="7" fill="#F2A0B4" stroke="#C96E91" stroke-width="2"/><circle cx="50" cy="53" r="7" fill="#FFF0C8"/></symbol>
+ <symbol id="i-gem" viewBox="0 0 100 100"><path d="m10 35 17-21h46l17 21-40 52Z" fill="#F5B4CC" stroke="#B96688" stroke-width="3" stroke-linejoin="round"/><path d="m10 35 23 0 17 52M90 35H67L50 87M27 14l6 21 17-21 17 21 6-21M33 35h34" fill="none" stroke="#FFF0F5" stroke-width="3" stroke-linejoin="round"/><path d="m27 14 23 0 23 0" stroke="#D98BA8" stroke-width="3"/></symbol>
+</defs></svg>
+
+<script>
+(() => {
+"use strict";
+const STORAGE_KEY = "kawaii2048_save_v1";
+const rewards = [
+ {value:16,icon:"🌷",title:"喜欢你奖励",text:"对你说「我喜欢你」一次"},
+ {value:32,icon:"🫂",title:"抱抱奖励",text:"抱抱一次"},
+ {value:64,icon:"😘",title:"亲亲奖励",text:"亲亲一次"},
+ {value:128,icon:"💗",title:"爱你奖励",text:"对你说「我爱你」一次"},
+ {value:256,icon:"💕",title:"甜蜜奖励",text:"爱爱一次（双方自愿）"},
+ {value:512,icon:"🃏",title:"原谅卡",text:"原谅卡一张"},
+ {value:1024,icon:"💌",title:"和好卡",text:"和好卡一张"},
+ {value:2048,icon:"🔒",title:"永久约定",text:"用不分手卡一张"}
+];
+const icons={2:"strawberry",4:"bow",8:"cupcake",16:"cherry",32:"flower",64:"bunny",128:"cake",256:"butterfly",512:"heart",1024:"crown",2048:"gem"};
+const $=id=>document.getElementById(id);
+let board=Array(16).fill(0),score=0,best=0,moves=0,unlocked=[],games=0,history=[],won=false,over=false;
+function load(){
+ try{const s=JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}");if(s&&Array.isArray(s.board)&&s.board.length===16){board=s.board.map(n=>Number.isFinite(n)?n:0);score=s.score||0;best=s.best||0;moves=s.moves||0;unlocked=Array.isArray(s.unlocked)?s.unlocked:[];games=s.games||0;history=Array.isArray(s.history)?s.history:[];won=!!s.won;over=!!s.over;}}
+ catch(e){console.warn("读取本地记录失败",e)}
+}
+function save(){
+ try{localStorage.setItem(STORAGE_KEY,JSON.stringify({board,score,best,moves,unlocked,games,history:history.slice(0,12),won,over}));}
+ catch(e){console.warn("保存本地记录失败",e);$("history").textContent="浏览器可能禁用了本地存储，请允许此网页使用本地数据。"}
+}
+function spawn(b){const empty=[];b.forEach((v,i)=>{if(!v)empty.push(i)});if(!empty.length)return b;const i=empty[Math.floor(Math.random()*empty.length)];b[i]=Math.random()<.9?2:4;return b}
+function startGame(){
+ board=Array(16).fill(0);score=0;moves=0;won=false;over=false;spawn(board);spawn(board);games++;save();render();
+}
+function svgIcon(v){const id=icons[v]||"gem";return `<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#i-${id}"></use></svg>`}
+function render(){
+ $("score").textContent=score.toLocaleString();$("best").textContent=best.toLocaleString();
+ $("board").innerHTML=board.map(v=>`<div class="cell">${v?`<div class="tile" data-v="${v}">${svgIcon(v)}<div class="num">${v}</div></div>`:""}</div>`).join("");
+ $("levels").innerHTML=rewards.map(r=>`<div class="level ${unlocked.includes(r.value)?"done":""}"><b>${r.value}${unlocked.includes(r.value)?" ✓":""}</b><span>${unlocked.includes(r.value)?"已解锁":"待解锁"}</span></div>`).join("");
+ const last=history.slice(0,5);
+ $("history").innerHTML=`累计游戏 <strong>${games}</strong> 局 · 本局移动 <strong>${moves}</strong> 步<br>已解锁奖励 <strong>${unlocked.length}/8</strong> 项`+
+ (last.length?`<br><br>最近记录：<br>${last.map(x=>`<strong>${x.date}</strong> · ${x.score.toLocaleString()} 分${x.won?" · 达成 2048":" "}`).join("<br>")}`:"<br><br>还没有完成的对局记录，开始你的第一局吧 ♡");
+}
+function showReward(r){$("rewardIcon").textContent=r.icon;$("rewardTitle").textContent=r.title+"解锁啦！";$("rewardText").textContent=`达到 ${r.value} 方块，获得奖励：${r.text}。奖励已保存在这台设备上！`;$("rewardModal").classList.add("show")}
+function checkRewards(){
+ for(const r of rewards){if(board.includes(r.value)&&!unlocked.includes(r.value)){unlocked.push(r.value);save();render();showReward(r);return}}
+}
+function canMove(b){if(b.some(v=>v===0))return true;for(let i=0;i<16;i++){if(i%4<3&&b[i]===b[i+1])return true;if(i<12&&b[i]===b[i+4])return true}return false}
+function move(dir){
+ if(over||$("rewardModal").classList.contains("show"))return;
+ const before=board.slice();let gained=0;
+ for(let line=0;line<4;line++){
+  let ids=[];
+  for(let j=0;j<4;j++){
+   if(dir==="left")ids.push(line*4+j);
+   if(dir==="right")ids.push(line*4+3-j);
+   if(dir==="up")ids.push(j*4+line);
+   if(dir==="down")ids.push((3-j)*4+line);
+  }
+  let vals=ids.map(i=>board[i]).filter(Boolean),merged=[];
+  for(let j=0;j<vals.length;j++){if(vals[j]===vals[j+1]){const v=vals[j]*2;merged.push(v);gained+=v;j++}else merged.push(vals[j])}
+  while(merged.length<4)merged.push(0);
+  ids.forEach((id,j)=>board[id]=merged[j]);
+ }
+ if(board.every((v,i)=>v===before[i]))return;
+ score+=gained;moves++;if(score>best)best=score;spawn(board);
+ if(board.includes(2048))won=true;
+ over=!canMove(board);
+ save();render();
+ checkRewards();
+ if(over){history.unshift({date:new Date().toLocaleDateString("zh-CN"),score,won});history=history.slice(0,12);save();render();setTimeout(()=>$("endModal").classList.add("show"),250)}
+}
+document.addEventListener("keydown",e=>{const map={ArrowLeft:"left",a:"left",A:"left",ArrowRight:"right",d:"right",D:"right",ArrowUp:"up",w:"up",W:"up",ArrowDown:"down",s:"down",S:"down"};if(map[e.key]){e.preventDefault();move(map[e.key])}});
+document.querySelectorAll("[data-dir]").forEach(b=>b.addEventListener("click",()=>move(b.dataset.dir)));
+let touch=null;
+$("board").addEventListener("touchstart",e=>{const t=e.changedTouches[0];touch={x:t.clientX,y:t.clientY}},{passive:true});
+$("board").addEventListener("touchend",e=>{if(!touch)return;const t=e.changedTouches[0],dx=t.clientX-touch.x,dy=t.clientY-touch.y;if(Math.max(Math.abs(dx),Math.abs(dy))>24)move(Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up"));touch=null},{passive:true});
+$("newGame").addEventListener("click",()=>{if(moves>0&&!over&&!confirm("确定开始新游戏吗？当前棋盘会结束并保存记录。"))return;if(moves>0){history.unshift({date:new Date().toLocaleDateString("zh-CN"),score,won});history=history.slice(0,12)}startGame()});
+$("closeReward").addEventListener("click",()=>$("rewardModal").classList.remove("show"));
+$("endNew").addEventListener("click",()=>$("endModal").classList.remove("show")||startGame());
+load();if(!board.some(Boolean))startGame();else{best=Math.max(best,score);render();save()}
+})();
+</script>
+</body>
+</html>
