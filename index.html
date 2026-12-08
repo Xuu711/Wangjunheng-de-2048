@@ -62,6 +62,9 @@ h1 span{color:#D96E91}
 .btn-main{background:linear-gradient(135deg,#EF91AC,#E87596);color:white}
 .btn-soft{background:#fff9fb;color:#B56381;border:1px solid #F4D3DF}
 .mobile-controls{display:grid;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,48px);gap:6px;justify-content:center;margin:8px auto 18px}
+@media (hover:hover) and (pointer:fine){.mobile-controls{display:none}}
+.desktop-note{display:none;text-align:center;color:#C1849A;font-size:12px;margin:10px 0 16px}
+@media (hover:hover) and (pointer:fine){.desktop-note{display:block}}
 .arrow{border:1px solid #F2C5D5;background:#FFF9FB;color:#C36C89;border-radius:14px;font-size:22px;font-weight:900;box-shadow:0 4px 9px rgba(198,105,139,.10);cursor:pointer}
 .arrow.up{grid-column:2}.arrow.left{grid-column:1;grid-row:2}.arrow.down{grid-column:2;grid-row:2}.arrow.right{grid-column:3;grid-row:2}
 .panel{background:rgba(255,255,255,.7);border:1px solid #F6DCE5;border-radius:18px;padding:14px;margin-top:12px;box-shadow:var(--shadow)}
@@ -76,12 +79,19 @@ h1 span{color:#D96E91}
 .reward-row .emoji{font-size:25px;width:34px;text-align:center}
 .reward-row .desc{flex:1;min-width:0;color:#A96A83;font-size:12px;line-height:1.45}
 .reward-row .desc b{display:block;color:#A65372;font-size:13px}
-.reward-row .count{white-space:nowrap;font-weight:1000;color:#D96E91;font-size:14px}
+.reward-row .count{white-space:nowrap;font-weight:1000;color:#D96E91;font-size:13px}
+.reward-row .redeem-btn{border:0;border-radius:10px;padding:7px 11px;background:#E982A0;color:#fff;font-weight:900;font-size:12px;white-space:nowrap;cursor:pointer}
+.reward-row .redeem-btn:disabled{background:#E9D5DD;color:#BFA4AE;cursor:not-allowed}
+.usage-title{font-size:13px;color:#B85F7F;text-align:left;margin:14px 0 7px;font-weight:900}
+.usage-list{display:grid;gap:7px;text-align:left;max-height:26vh;overflow:auto}
+.usage-item{background:#FFF6F9;border:1px solid #F5DDE6;border-radius:11px;padding:9px 11px;color:#A96A83;font-size:12px;line-height:1.5}
+.usage-item b{color:#A65372}
+.modal-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .history strong{color:#A65372}
 .footer{text-align:center;color:#C38BA0;font-size:11px;margin-top:17px}
 .overlay{position:fixed;inset:0;background:rgba(106,53,75,.28);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
 .overlay.show{display:flex}
-.modal{width:min(100%,360px);background:#FFFAFC;border:2px solid #F6D5E0;border-radius:24px;padding:24px;text-align:center;box-shadow:0 18px 50px rgba(119,56,81,.24);animation:pop .22s ease-out}
+.modal{width:min(100%,360px);max-height:calc(100dvh - 40px);overflow-y:auto;background:#FFFAFC;border:2px solid #F6D5E0;border-radius:24px;padding:24px;text-align:center;box-shadow:0 18px 50px rgba(119,56,81,.24);animation:pop .22s ease-out}
 @keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
 .modal .big{font-size:54px;line-height:1.2}.modal h2{color:#D96E91;margin:8px 0}.modal p{color:#A96A83;line-height:1.65;margin:8px 0 18px}
 .modal .btn{min-width:120px}
@@ -106,7 +116,7 @@ h1 span{color:#D96E91}
   <section class="game-wrap"><div class="board" id="board" aria-label="2048游戏棋盘"></div></section>
 
   <div class="toolbar">
-    <div class="hint">方向键 / WASD 移动<br>手机也可以在棋盘上滑动哦</div>
+    <div class="hint">在棋盘上滑动，或点击下方方向按钮<br>每次合并都可能解锁甜蜜奖励 ♡</div>
     <div style="display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end">
       <button class="btn btn-soft" id="openRewards">🎁 我的奖励</button>
       <button class="btn btn-main" id="newGame">↻ 重新开始</button>
@@ -119,6 +129,7 @@ h1 span{color:#D96E91}
     <button class="arrow down" data-dir="down" aria-label="向下">↓</button>
     <button class="arrow right" data-dir="right" aria-label="向右">→</button>
   </div>
+  <div class="desktop-note"> ♡开始玩游戏吧我的小宝宝♡</div>
 
   <section class="panel">
     <h2>🎀 甜蜜积分奖励</h2>
@@ -137,16 +148,29 @@ h1 span{color:#D96E91}
     <div class="big" id="rewardIcon">💗</div>
     <h2 id="rewardTitle">奖励解锁啦！</h2>
     <p id="rewardText"></p>
-    <button class="btn btn-main" id="closeReward">收下这份甜蜜 ♡</button>
+    <button class="btn btn-main" id="closeReward">知道啦 ♡</button>
   </div>
 </div>
 <div class="overlay" id="rewardsModal" role="dialog" aria-modal="true">
   <div class="modal">
     <div class="big">🎁</div>
     <h2>我的甜蜜奖励</h2>
-    <p>每次在一局游戏中首次合成对应数字，就会获得一次奖励。累计次数会保存在这台设备上。</p>
+    <p>今天想使用什么奖励呀,宝宝</p>
     <div class="reward-list" id="rewardCollection"></div>
+    <div class="usage-title">🕒 奖励使用记录</div>
+    <div class="usage-list" id="usageHistory"></div>
     <button class="btn btn-main" id="closeRewards">知道啦 ♡</button>
+  </div>
+</div>
+<div class="overlay" id="useConfirmModal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="big" id="useConfirmIcon">🎁</div>
+    <h2>确认使用这份奖励？</h2>
+    <p id="useConfirmText"></p>
+    <div class="modal-actions">
+      <button class="btn btn-soft" id="cancelRedeem">暂不使用</button>
+      <button class="btn btn-main" id="confirmRedeem">确认使用</button>
+    </div>
   </div>
 </div>
 <div class="overlay" id="endModal" role="dialog" aria-modal="true">
@@ -189,15 +213,17 @@ const rewards = [
 ];
 const icons={2:"strawberry",4:"bow",8:"cupcake",16:"cherry",32:"flower",64:"bunny",128:"cake",256:"butterfly",512:"heart",1024:"crown",2048:"gem",4096:"gem"};
 const $=id=>document.getElementById(id);
-let board=Array(16).fill(0),score=0,best=0,moves=0,unlocked=[],rewardCounts={},claimedThisGame=[],games=0,history=[],won=false,over=false;
+let board=Array(16).fill(0),score=0,best=0,moves=0,unlocked=[],rewardCounts={},claimedThisGame=[],usageHistory=[],pendingRedeemValue=null,games=0,history=[],won=false,over=false;
 function load(){
  try{
   const s=JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}");
   if(s&&Array.isArray(s.board)&&s.board.length===16){
    board=s.board.map(n=>Number.isFinite(n)?n:0);score=s.score||0;best=s.best||0;moves=s.moves||0;
    unlocked=Array.isArray(s.unlocked)?s.unlocked:[];
-   rewardCounts=(s.rewardCounts&&typeof s.rewardCounts==="object")?s.rewardCounts:{};
+   const hasSavedRewardCounts=!!(s.rewardCounts&&typeof s.rewardCounts==="object");
+   rewardCounts=hasSavedRewardCounts?{...s.rewardCounts}:{};
    claimedThisGame=Array.isArray(s.claimedThisGame)?s.claimedThisGame:[];
+   usageHistory=Array.isArray(s.usageHistory)?s.usageHistory:[];
    // 将旧版奖励门槛整体上移一档：16→32，32→64……2048→4096，仅迁移一次。
    if((s.rewardSchemeVersion||1)<2){
     const shifted={};Object.entries(rewardCounts).forEach(([k,v])=>{const n=Number(k);if(n>=16&&n<=2048)shifted[n*2]=(shifted[n*2]||0)+v});
@@ -205,14 +231,15 @@ function load(){
     claimedThisGame=claimedThisGame.map(v=>v>=16&&v<=2048?v*2:v);
     rewardCounts=shifted;
    }
-   // 兼容更早的旧版本：以前解锁过的奖励，至少记为 1 次。
-   unlocked.forEach(v=>{if(!rewardCounts[v])rewardCounts[v]=1});
+   // 仅在旧存档完全没有奖励次数字段时，才根据已解锁列表补一次库存。
+   // 新版中库存为 0 代表已经用完，不能在重新打开时补回。
+   if(!hasSavedRewardCounts)unlocked.forEach(v=>{if(rewardCounts[v]==null)rewardCounts[v]=1});
    games=s.games||0;history=Array.isArray(s.history)?s.history:[];won=!!s.won;over=!!s.over;
   }
  }catch(e){console.warn("读取本地记录失败",e)}
 }
 function save(){
- try{localStorage.setItem(STORAGE_KEY,JSON.stringify({board,score,best,moves,unlocked,rewardCounts,claimedThisGame,rewardSchemeVersion:2,games,history:history.slice(0,12),won,over}));}
+ try{localStorage.setItem(STORAGE_KEY,JSON.stringify({board,score,best,moves,unlocked,rewardCounts,claimedThisGame,usageHistory,rewardSchemeVersion:2,games,history:history.slice(0,12),won,over}));}
  catch(e){console.warn("保存本地记录失败",e);$("history").textContent="浏览器可能禁用了本地存储，请允许此网页使用本地数据。"}
 }
 function spawn(b){const empty=[];b.forEach((v,i)=>{if(!v)empty.push(i)});if(!empty.length)return b;const i=empty[Math.floor(Math.random()*empty.length)];b[i]=Math.random()<.9?2:4;return b}
@@ -224,21 +251,61 @@ function svgIcon(v){const id=icons[v]||"gem";return `<svg viewBox="0 0 100 100" 
 function render(){
  $("score").textContent=score.toLocaleString();$("best").textContent=best.toLocaleString();
  $("board").innerHTML=board.map(v=>`<div class="cell">${v?`<div class="tile" data-v="${v}">${svgIcon(v)}<div class="num">${v}</div></div>`:""}</div>`).join("");
- $("levels").innerHTML=rewards.map(r=>`<div class="level ${(rewardCounts[r.value]||0)>0?"done":""}"><b>${r.value}${(rewardCounts[r.value]||0)>0?" ✓":""}</b><span>已获得 ${rewardCounts[r.value]||0} 次</span></div>`).join("");
+ $("levels").innerHTML=rewards.map(r=>`<div class="level ${(rewardCounts[r.value]||0)>0?"done":""}"><b>${r.value}${(rewardCounts[r.value]||0)>0?" ✓":""}</b><span>剩余 ${rewardCounts[r.value]||0} 次</span></div>`).join("");
  const totalRewards=rewards.reduce((sum,r)=>sum+(rewardCounts[r.value]||0),0);
  const last=history.slice(0,5);
- $("history").innerHTML=`累计游戏 <strong>${games}</strong> 局 · 本局移动 <strong>${moves}</strong> 步<br>累计获得奖励 <strong>${totalRewards}</strong> 次`+
+ $("history").innerHTML=`累计游戏 <strong>${games}</strong> 局 · 本局移动 <strong>${moves}</strong> 步<br>当前可用奖励 <strong>${totalRewards}</strong> 次 · 已使用 <strong>${usageHistory.length}</strong> 次`+
  (last.length?`<br><br>最近记录：<br>${last.map(x=>`<strong>${x.date}</strong> · ${x.score.toLocaleString()} 分${x.won?" · 达成 2048":" "}`).join("<br>")}`:"<br><br>还没有完成的对局记录，开始你的第一局吧 ♡");
  renderRewardCollection();
 }
 function renderRewardCollection(){
  const list=$("rewardCollection");
  if(!list)return;
- list.innerHTML=rewards.map(r=>`<div class="reward-row"><div class="emoji">${r.icon}</div><div class="desc"><b>${r.text}</b>达到 ${r.value} 方块可获得</div><div class="count">× ${rewardCounts[r.value]||0} 次</div></div>`).join("");
+ list.innerHTML=rewards.map(r=>{
+  const count=rewardCounts[r.value]||0;
+  return `<div class="reward-row">
+    <div class="emoji">${r.icon}</div>
+    <div class="desc"><b>${r.text}</b>达到 ${r.value} 方块可获得</div>
+    <div class="count">× ${count}</div>
+    <button class="redeem-btn" data-redeem="${r.value}" ${count<=0?"disabled":""}>使用</button>
+   </div>`;
+ }).join("");
+ const log=$("usageHistory");
+ if(log){
+  log.innerHTML=usageHistory.length?usageHistory.map(item=>{
+   const when=new Date(item.usedAt);
+   const time=Number.isNaN(when.getTime())?item.usedAt:when.toLocaleString("zh-CN",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
+   return `<div class="usage-item"><b>${item.icon||"🎁"} ${item.text||"奖励"}</b><br>使用时间：${time}</div>`;
+  }).join(""):'<div class="usage-item">还没有使用过奖励。使用记录会显示在这里 ♡</div>';
+ }
 }
-function showReward(r){
- $("rewardIcon").textContent=r.icon;$("rewardTitle").textContent=r.title+"解锁啦！";
- $("rewardText").textContent=`达到 ${r.value} 方块，获得奖励：${r.text}。这是你累计获得的第 ${rewardCounts[r.value]} 次，已保存在这台设备上！`;
+function requestRedeem(value){
+ const reward=rewards.find(r=>r.value===value);
+ if(!reward||(rewardCounts[value]||0)<=0)return;
+ pendingRedeemValue=value;
+ $("useConfirmIcon").textContent=reward.icon;
+ $("useConfirmText").textContent=`即将使用「${reward.text}」。确认后，可用次数会减少 1 次，并记录当前日期和时间。`;
+ $("useConfirmModal").classList.add("show");
+}
+function confirmRedeem(){
+ const value=pendingRedeemValue;
+ const reward=rewards.find(r=>r.value===value);
+ if(!reward||(rewardCounts[value]||0)<=0){
+  $("useConfirmModal").classList.remove("show");
+  pendingRedeemValue=null;
+  renderRewardCollection();
+  return;
+ }
+ rewardCounts[value]--;
+ const usedAt=new Date().toISOString();
+ usageHistory.unshift({value,icon:reward.icon,text:reward.text,usedAt});
+ save();
+ render();
+ $("useConfirmModal").classList.remove("show");
+ pendingRedeemValue=null;
+ $("rewardIcon").textContent=reward.icon;
+ $("rewardTitle").textContent="奖励使用成功！";
+ $("rewardText").textContent=`已记录：${reward.text}。使用时间：${new Date(usedAt).toLocaleString("zh-CN")}。剩余 ${rewardCounts[value]} 次。`;
  $("rewardModal").classList.add("show");
 }
 function checkRewards(){
@@ -276,7 +343,6 @@ function move(dir){
  checkRewards();
  if(over){history.unshift({date:new Date().toLocaleDateString("zh-CN"),score,won});history=history.slice(0,12);save();render();setTimeout(()=>$("endModal").classList.add("show"),250)}
 }
-document.addEventListener("keydown",e=>{const map={ArrowLeft:"left",a:"left",A:"left",ArrowRight:"right",d:"right",D:"right",ArrowUp:"up",w:"up",W:"up",ArrowDown:"down",s:"down",S:"down"};if(map[e.key]){e.preventDefault();move(map[e.key])}});
 document.querySelectorAll("[data-dir]").forEach(b=>b.addEventListener("click",()=>move(b.dataset.dir)));
 let touch=null;
 $("board").addEventListener("touchstart",e=>{const t=e.changedTouches[0];touch={x:t.clientX,y:t.clientY}},{passive:true});
@@ -285,6 +351,14 @@ $("newGame").addEventListener("click",()=>{if(moves>0&&!over&&!confirm("确定�
 $("closeReward").addEventListener("click",()=>$("rewardModal").classList.remove("show"));
 $("openRewards").addEventListener("click",()=>{renderRewardCollection();$("rewardsModal").classList.add("show")});
 $("closeRewards").addEventListener("click",()=>$("rewardsModal").classList.remove("show"));
+$("rewardCollection").addEventListener("click",e=>{
+ const button=e.target.closest("[data-redeem]");
+ if(button&&!button.disabled)requestRedeem(Number(button.dataset.redeem));
+});
+$("cancelRedeem").addEventListener("click",()=>{
+ $("useConfirmModal").classList.remove("show");pendingRedeemValue=null;
+});
+$("confirmRedeem").addEventListener("click",confirmRedeem);
 $("endNew").addEventListener("click",()=>$("endModal").classList.remove("show")||startGame());
 load();if(!board.some(Boolean))startGame();else{best=Math.max(best,score);render();save()}
 })();
